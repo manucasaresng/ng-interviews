@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import type { ReactNode } from 'react';
+import { useDebounce } from '@react-hook/debounce';
 import type { TaskContextType, User, Todo } from '../types';
 import * as api from '../services/api';
 import { TaskContext } from './TaskContextDefinition';
@@ -16,6 +17,11 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
   const [filterStatus, setFilterStatus] = useState<'all' | 'completed' | 'pending'>('all');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchFilter, setSearchFilter] = useDebounce('', 300);
+
+  useEffect(() => {
+    setSearchFilter(searchTerm);
+  }, [searchTerm, setSearchFilter]);
 
   // Load initial data
   const loadData = useCallback(async () => {
@@ -47,13 +53,13 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
       );
     }
 
-    if (searchTerm.trim()) {
-      const searchLower = searchTerm.toLowerCase();
+    if (searchFilter.trim()) {
+      const searchLower = searchFilter.toLowerCase();
       filtered = filtered.filter(todo => todo.title.toLowerCase().includes(searchLower));
     }
 
     return filtered;
-  }, [todos, selectedUserId, filterStatus, searchTerm]);
+  }, [todos, selectedUserId, filterStatus, searchFilter]);
 
   // CRUD operations
   const createTodo = useCallback(
@@ -84,11 +90,11 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
       await api.updateTodo(id, updates);
 
       setTodos(prev => {
-        const todoToUpdate = prev.find(todo => todo.id === id);
-        if (todoToUpdate) {
-          Object.assign(todoToUpdate, updates);
+        const todoToUpdateIndex = prev.findIndex(todo => todo.id === id);
+        if (todoToUpdateIndex !== -1) {
+          prev[todoToUpdateIndex] = { ...prev[todoToUpdateIndex], ...updates };
         }
-        return prev;
+        return [...prev];
       });
     } catch (err) {
       throw new Error(err instanceof Error ? err.message : 'Failed to update todo');

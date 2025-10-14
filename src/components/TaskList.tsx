@@ -1,17 +1,20 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useTaskContext } from '../hooks/useTaskContext';
 import { TodoItem } from './TodoItem';
 
 export const TaskList: React.FC = () => {
   const { filteredTodos, updateTodo } = useTaskContext();
 
-  const handleToggleComplete = async (id: number, completed: boolean) => {
-    try {
-      await updateTodo(id, { completed: !completed });
-    } catch (error) {
-      console.error('Failed to update task:', error);
-    }
-  };
+  const handleToggleComplete = useCallback(
+    async (id: number, completed: boolean) => {
+      try {
+        await updateTodo(id, { completed: !completed });
+      } catch (error) {
+        console.error('Failed to update task:', error);
+      }
+    },
+    [updateTodo]
+  );
 
   if (filteredTodos.length === 0) {
     return (
@@ -29,11 +32,7 @@ export const TaskList: React.FC = () => {
       <h3>Tasks ({filteredTodos.length})</h3>
 
       {filteredTodos.map(todo => (
-        <TodoItem
-          key={todo.id}
-          todo={todo}
-          onToggle={() => handleToggleComplete(todo.id, todo.completed)}
-        />
+        <TodoItem key={todo.id} todo={todo} handleChange={handleToggleComplete} />
       ))}
     </div>
   );

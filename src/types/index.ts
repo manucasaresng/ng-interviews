@@ -56,7 +56,7 @@ export interface UserCardProps {
 
 export interface TodoItemProps {
   todo: Todo;
-  onToggle: () => void;
+  handleChange: (id: number, completed: boolean) => Promise<void>;
 }
 
 export interface StatsCardProps {
