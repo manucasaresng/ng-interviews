@@ -7,6 +7,7 @@ export const TaskList: React.FC = () => {
 
   const handleToggleComplete = async (id: number, completed: boolean) => {
     try {
+      // make optimistic update
       await updateTodo(id, { completed: !completed });
     } catch (error) {
       console.error('Failed to update task:', error);

@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
 import { useTaskContext } from '../hooks/useTaskContext';
+function debounce(func, delay) {
+  let timeout;
+  return function (...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      func.apply(this, args);
+    }, delay);
+  };
+}
 
 export const TaskControls: React.FC = () => {
   const {
@@ -31,7 +40,10 @@ export const TaskControls: React.FC = () => {
       setIsCreating(false);
     }
   };
-
+  const debouncedUpdate = debounce(e => setSearchTerm(e.target.value), 300);
+  const onSearch = e => {
+    debouncedUpdate(e);
+  };
   const selectedUser = users.find(u => u.id === selectedUserId);
 
   return (
@@ -40,7 +52,7 @@ export const TaskControls: React.FC = () => {
         type="text"
         placeholder="Search tasks..."
         value={searchTerm}
-        onChange={e => setSearchTerm(e.target.value)}
+        onChange={e => onSearch(e)}
         className="search-input"
       />
 

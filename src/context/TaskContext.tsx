@@ -35,6 +35,7 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
   }, []);
 
   const filteredTodos = useMemo(() => {
+    console.log('calculate filtered');
     let filtered = todos;
 
     if (selectedUserId !== null) {
@@ -79,21 +80,26 @@ export const TaskProvider: React.FC<TaskProviderProps> = ({ children }) => {
     [todos]
   );
 
-  const updateTodo = useCallback(async (id: number, updates: Partial<Todo>) => {
-    try {
-      await api.updateTodo(id, updates);
-
-      setTodos(prev => {
-        const todoToUpdate = prev.find(todo => todo.id === id);
-        if (todoToUpdate) {
-          Object.assign(todoToUpdate, updates);
-        }
-        return prev;
-      });
-    } catch (err) {
-      throw new Error(err instanceof Error ? err.message : 'Failed to update todo');
-    }
-  }, []);
+  const updateTodo = useCallback(
+    async (id: number, updates: Partial<Todo>) => {
+      try {
+        setTodos(prev => {
+          const newArr = prev.map(todo => {
+            if (todo.id === id) {
+              return { ...todo, ...updates };
+            }
+            return todo;
+          });
+          return newArr;
+        });
+        await api.updateTodo(id, updates);
+      } catch (err) {
+        setTodos(todos);
+        throw new Error(err instanceof Error ? err.message : 'Failed to update todo');
+      }
+    },
+    [todos]
+  );
 
   const refreshData = useCallback(async () => {
     await loadData();
